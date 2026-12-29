@@ -1,0 +1,490 @@
+
+/* ==========================================
+   IMAGE GRID SPLITTER
+   ========================================== */
+
+.image-grid-splitter {
+  --igs-bg: #0f172a;
+  --igs-surface: #1e293b;
+  --igs-border: #334155;
+  --igs-text: #f1f5f9;
+  --igs-muted: #94a3b8;
+  --igs-primary: #4f46e5;
+  --igs-success: #059669;
+  --igs-warning: #d97706;
+
+  width: 100%;
+  padding: 24px;
+  background: var(--igs-bg);
+  color: var(--igs-text);
+  border: 1px solid var(--igs-border);
+  border-radius: 12px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.image-grid-splitter *,
+.image-grid-splitter *::before,
+.image-grid-splitter *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   LAYOUT UTILITIES
+   ========================================== */
+
+.image-grid-splitter .flex {
+  display: flex;
+}
+
+.image-grid-splitter .flex-wrap {
+  flex-wrap: wrap;
+}
+
+.image-grid-splitter .items-center {
+  align-items: center;
+}
+
+.image-grid-splitter .items-end {
+  align-items: flex-end;
+}
+
+.image-grid-splitter .justify-between {
+  justify-content: space-between;
+}
+
+.image-grid-splitter .gap-4 {
+  gap: 16px;
+}
+
+.image-grid-splitter .grid {
+  display: grid;
+}
+
+.image-grid-splitter .block {
+  display: block;
+}
+
+.image-grid-splitter .hidden {
+  display: none;
+}
+
+.image-grid-splitter .inline-block {
+  display: inline-block;
+}
+
+.image-grid-splitter.space-y-6 > * + *,
+.image-grid-splitter .space-y-6 > * + * {
+  margin-top: 24px;
+}
+
+.image-grid-splitter .space-y-2 > * + * {
+  margin-top: 8px;
+}
+
+/* ==========================================
+   TYPOGRAPHY
+   ========================================== */
+
+.image-grid-splitter h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.image-grid-splitter p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.image-grid-splitter .text-xl {
+  font-size: 20px;
+}
+
+.image-grid-splitter .text-sm {
+  font-size: 14px;
+}
+
+.image-grid-splitter .text-xs {
+  font-size: 12px;
+}
+
+.image-grid-splitter .font-bold {
+  font-weight: 700;
+}
+
+.image-grid-splitter .font-medium {
+  font-weight: 500;
+}
+
+.image-grid-splitter .text-slate-100 {
+  color: var(--igs-text);
+}
+
+.image-grid-splitter .text-slate-400 {
+  color: var(--igs-muted);
+}
+
+/* ==========================================
+   BACKGROUNDS AND BORDERS
+   ========================================== */
+
+.image-grid-splitter .bg-slate-900 {
+  background: var(--igs-bg);
+}
+
+.image-grid-splitter .bg-slate-800 {
+  background: var(--igs-surface);
+}
+
+.image-grid-splitter .border {
+  border: 1px solid var(--igs-border);
+}
+
+.image-grid-splitter .border-slate-700 {
+  border-color: var(--igs-border);
+}
+
+.image-grid-splitter .rounded {
+  border-radius: 4px;
+}
+
+.image-grid-splitter .rounded-lg {
+  border-radius: 8px;
+}
+
+.image-grid-splitter .rounded-xl {
+  border-radius: 12px;
+}
+
+.image-grid-splitter .overflow-hidden {
+  overflow: hidden;
+}
+
+/* ==========================================
+   SPACING
+   ========================================== */
+
+.image-grid-splitter .p-2 {
+  padding: 8px;
+}
+
+.image-grid-splitter .p-4 {
+  padding: 16px;
+}
+
+.image-grid-splitter .p-6 {
+  padding: 24px;
+}
+
+.image-grid-splitter .px-4 {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.image-grid-splitter .px-2 {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.image-grid-splitter .py-2 {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.image-grid-splitter .py-1 {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.image-grid-splitter .py-1\.5 {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.image-grid-splitter .mb-1 {
+  margin-bottom: 4px;
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+.image-grid-splitter button,
+.image-grid-splitter label.cursor-pointer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.image-grid-splitter button:not(:disabled):active,
+.image-grid-splitter label.cursor-pointer:active {
+  transform: scale(0.98);
+}
+
+.image-grid-splitter button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.image-grid-splitter button:focus-visible,
+.image-grid-splitter label.cursor-pointer:focus-within {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* Upload Image */
+
+.image-grid-splitter .bg-indigo-600 {
+  background-color: var(--igs-primary);
+}
+
+.image-grid-splitter .hover\:bg-indigo-500:hover {
+  background-color: #6366f1;
+}
+
+/* Split Panels */
+
+.image-grid-splitter .bg-emerald-600 {
+  background-color: var(--igs-success);
+}
+
+.image-grid-splitter .hover\:bg-emerald-500:not(:disabled):hover {
+  background-color: #10b981;
+}
+
+/* Send to Sequencer */
+
+.image-grid-splitter .bg-amber-600 {
+  background-color: var(--igs-warning);
+}
+
+.image-grid-splitter .hover\:bg-amber-500:hover {
+  background-color: #f59e0b;
+}
+
+/* ==========================================
+   INPUT CONTROLS
+   ========================================== */
+
+.image-grid-splitter input[type="number"] {
+  width: 80px;
+  height: 36px;
+  padding: 6px 10px;
+  background-color: var(--igs-bg);
+  border: 1px solid var(--igs-border);
+  border-radius: 6px;
+  color: var(--igs-text);
+  font-family: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color 160ms ease,
+              box-shadow 160ms ease;
+}
+
+.image-grid-splitter input[type="number"]:hover {
+  border-color: #64748b;
+}
+
+.image-grid-splitter input[type="number"]:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Keep file input accessible but visually hidden */
+
+.image-grid-splitter input[type="file"].hidden {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.image-grid-splitter .cursor-pointer {
+  cursor: pointer;
+}
+
+/* ==========================================
+   SOURCE IMAGE PREVIEW
+   ========================================== */
+
+.image-grid-splitter .relative {
+  position: relative;
+}
+
+.image-grid-splitter .absolute {
+  position: absolute;
+}
+
+.image-grid-splitter .inset-0 {
+  inset: 0;
+}
+
+.image-grid-splitter .pointer-events-none {
+  pointer-events: none;
+}
+
+.image-grid-splitter .relative.inline-block {
+  display: table;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #020617;
+  line-height: 0;
+}
+
+.image-grid-splitter img[alt="Source grid"] {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+/* Grid overlay */
+
+.image-grid-splitter .absolute.inset-0.grid {
+  z-index: 2;
+}
+
+.image-grid-splitter .border-cyan-400\/60 {
+  border: 1px solid rgba(34, 211, 238, 0.65);
+  background: rgba(34, 211, 238, 0.015);
+}
+
+.image-grid-splitter .object-contain {
+  object-fit: contain;
+}
+
+/* ==========================================
+   EXTRACTED PANELS GRID
+   ========================================== */
+
+.image-grid-splitter .grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.image-grid-splitter .grid-cols-2 > div {
+  min-width: 0;
+  border: 1px solid var(--igs-border);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.image-grid-splitter .grid-cols-2 > div:hover {
+  border-color: #6366f1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.image-grid-splitter .w-full {
+  width: 100%;
+}
+
+.image-grid-splitter img[alt^="Slice"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background-color: #020617;
+}
+
+/* Panel footer */
+
+.image-grid-splitter .grid-cols-2 .justify-between {
+  min-height: 28px;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+/* Download button */
+
+.image-grid-splitter button.text-indigo-400 {
+  min-height: 28px;
+  padding: 4px 6px;
+  background: transparent;
+  color: #818cf8;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.image-grid-splitter button.hover\:text-indigo-300:hover {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.1);
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (min-width: 768px) {
+  .image-grid-splitter .md\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .image-grid-splitter {
+    padding: 16px;
+  }
+
+  .image-grid-splitter h2 {
+    font-size: 18px;
+  }
+
+  .image-grid-splitter .gap-4 {
+    gap: 12px;
+  }
+
+  .image-grid-splitter .bg-slate-800.p-4 {
+    padding: 12px;
+  }
+
+  .image-grid-splitter img[alt="Source grid"] {
+    max-height: 400px;
+  }
+
+  .image-grid-splitter .bg-emerald-600,
+  .image-grid-splitter .bg-amber-600 {
+    flex: 1 1 100%;
+  }
+
+  .image-grid-splitter .grid-cols-2 .justify-between {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .image-grid-splitter .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-grid-splitter * {
+    transition: none !important;
+  }
+}
