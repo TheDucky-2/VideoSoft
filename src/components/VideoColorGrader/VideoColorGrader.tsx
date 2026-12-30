@@ -20,7 +20,7 @@ const PRESETS: ColorPreset[] = [
   { name: 'Moody Matte', brightness: 92, contrast: 88, saturate: 80, sepia: 10, hueRotate: 5 },
 ];
 
-export const VideoColorGrader: React.FC = () => {
+export const VideoColorGrader: React.FC<{incoming?:File}> = ({incoming}) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [preset, setPreset] = useState<ColorPreset>(PRESETS[0]);
   const [intensity, setIntensity] = useState(100);
@@ -30,6 +30,7 @@ export const VideoColorGrader: React.FC = () => {
   const origRef = useRef<HTMLVideoElement | null>(null);
   const gradedRef = useRef<HTMLVideoElement | null>(null);
 
+  useEffect(()=>{if(incoming){setVideoUrl(URL.createObjectURL(incoming));setPlaybackError('')}},[incoming]);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
