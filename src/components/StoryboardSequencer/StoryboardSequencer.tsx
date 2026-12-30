@@ -27,6 +27,187 @@ const formatTimestamp = (seconds?: number) => {
 };
 
 
+/** A local, dependency-free PDF workflow: the browser prints a clean storyboard
+ *  document instead of the editing interface. User-entered text is inserted as
+ *  text nodes, and every source image is printed without preview zoom/cropping.
+ */
+function openStoryboardPdf(scenes: SceneCard[]) {
+  if (!scenes.length) return;
+
+  // Open synchronously from the button click so popup blockers can allow it.
+  const preview = window.open('', '_blank');
+  if (!preview) {
+    window.alert('Unable to open the PDF preview. Allow pop-ups for VideoSoft and try again.');
+    return;
+  }
+
+  const doc = preview.document;
+  doc.open();
+  doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Storyboard Sequence</title></head><body></body></html>');
+  doc.close();
+  preview.opener = null;
+  const style = doc.createElement('style');
+  style.textContent = `
+    @page { size: A4 portrait; margin: 13mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 12pt/1.5 Arial, "Noto Sans", sans-serif; color: #172033; background: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; background: #18243b; color: white; }
+    .toolbar strong { font-size: 16px; }
+    .toolbar button { background: #4f46e5; border: 0; border-radius: 6px; padding: 10px 18px; color: white; font: inherit; font-weight: bold; cursor: pointer; }
+    .toolbar button:disabled { opacity: .55; cursor: wait; }
+    .toolbar .status { font-size: 13px; }
+    .shot { padding: 0; }
+    .summary { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-bottom: 3mm; border-bottom: 1px solid #c7ced8; font-size: 10pt; color: #475569; }
+    .summary strong { color: #172033; }
+    .shot-heading { margin: 5mm 0 2mm; font-size: 20pt; line-height: 1.2; overflow-wrap: anywhere; }
+    .shot-time { font-size: 10pt; color: #475569; margin-bottom: 4mm; }
+    .frame { display: block; margin: 0 auto 5mm; width: 100%; height: auto; max-height: 142mm; object-fit: contain; break-inside: avoid; page-break-inside: avoid; }
+    .portrait-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6mm; align-items: start; }
+    .portrait-layout .frame { max-height: 170mm; margin-bottom: 0; }
+    .details { min-width: 0; }
+    .detail { margin: 0 0 4mm; }
+    .detail h2 { font-size: 10pt; letter-spacing: .03em; color: #475569; margin: 0 0 1mm; break-after: avoid; page-break-after: avoid; }
+    .detail p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: 12pt; line-height: 1.5; }
+    .frame-error { padding: 12px; border: 1px solid #b91c1c; color: #b91c1c; }
+    @media screen {
+      body { background: #e9edf3; }
+      main { max-width: 210mm; margin: 24px auto; padding: 0 12px; }
+      .shot { background: white; padding: 13mm; margin-bottom: 24px; min-height: 270mm; box-shadow: 0 2px 12px #18243b20; }
+    }
+    @media screen and (max-width: 650px) {
+      .shot { padding: 20px; min-height: 0; }
+      .portrait-layout { display: block; }
+      .portrait-layout .frame { margin-bottom: 16px; }
+    }
+    @media print {
+      .toolbar { display: none !important; }
+      .shot + .shot { break-before: page; page-break-before: always; }
+      .summary, .shot-heading, .shot-time { break-after: avoid; page-break-after: avoid; }
+      /* Keep long dialogue/notes flowing across pages instead of clipping them. */
+      .portrait-layout { display: block; }
+      .portrait-layout .frame { max-height: 140mm; margin-bottom: 5mm; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  `;
+  doc.head.appendChild(style);
+
+  function element<K extends keyof HTMLElementTagNameMap>(
+    tag: K, className: string, value?: string,
+  ): HTMLElementTagNameMap[K] {
+    const node = doc.createElement(tag);
+    node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+
+  const seconds = (value: number) =>
+    Number.isFinite(value) ? Math.max(0, value) : 0;
+  const time = (value: number) => {
+    const centiseconds = Math.round(seconds(value) * 100);
+    const minutes = Math.floor(centiseconds / 6000);
+    const secs = Math.floor((centiseconds % 6000) / 100);
+    const cs = centiseconds % 100;
+    return [minutes, secs].map(n => String(n).padStart(2, '0')).join(':')
+      + '.' + String(cs).padStart(2, '0');
+  };
+  const total = scenes.reduce((sum, scene) => sum + seconds(scene.duration), 0);
+
+  const toolbar = element('div', 'toolbar');
+  toolbar.appendChild(element('strong', '', 'Storyboard PDF preview'));
+  const printButton = element('button', '', 'Save as PDF');
+  printButton.type = 'button';
+  printButton.disabled = true;
+  printButton.addEventListener('click', () => preview.print());
+  toolbar.appendChild(printButton);
+  const status = element('span', 'status', 'Loading frame images…');
+  status.setAttribute('role', 'status');
+  toolbar.appendChild(status);
+  doc.body.appendChild(toolbar);
+
+  const main = element('main', '');
+  const imageChecks: Promise<boolean>[] = [];
+  let elapsed = 0;
+
+  function addDetail(parent: HTMLElement, label: string, value: string) {
+    if (!value.trim()) return;
+    const detail = element('div', 'detail');
+    detail.append(element('h2', '', label), element('p', '', value));
+    parent.appendChild(detail);
+  }
+
+  scenes.forEach((scene, index) => {
+    const duration = seconds(scene.duration);
+    const section = element('section', 'shot');
+    const summary = element('header', 'summary');
+    summary.append(
+      element('strong', '', 'Storyboard sequence'),
+      element('span', '', `Shot ${index + 1} of ${scenes.length} · Total runtime ${time(total)}`),
+    );
+    const timing = [
+      `Timeline ${time(elapsed)} – ${time(elapsed + duration)}`,
+      `Duration ${Number(duration.toFixed(2))}s`,
+    ];
+    if (scene.sourceTimestamp !== undefined && Number.isFinite(scene.sourceTimestamp)) {
+      timing.push(`Source ${time(scene.sourceTimestamp)}`);
+    }
+    section.append(
+      summary,
+      element('h1', 'shot-heading', scene.title.trim() || `Shot ${index + 1}`),
+      element('div', 'shot-time', timing.join('  |  ')),
+    );
+    elapsed += duration;
+
+    const body = element('div', 'shot-body');
+    const image = element('img', 'frame');
+    image.alt = scene.title || `Shot ${index + 1}`;
+    const details = element('div', 'details');
+    addDetail(details, 'Speaker', scene.speaker);
+    addDetail(details, 'Dialogue', scene.dialogue);
+    addDetail(details, 'Action / camera notes', scene.notes);
+    body.append(image, details);
+    section.appendChild(body);
+    main.appendChild(section);
+
+    imageChecks.push(new Promise<boolean>((resolve) => {
+      let timer: number | undefined;
+      const finish = (ok: boolean) => {
+        if (timer !== undefined) preview.clearTimeout(timer);
+        image.onload = null;
+        image.onerror = null;
+        if (ok && image.naturalHeight > image.naturalWidth && details.childNodes.length) {
+          body.classList.add('portrait-layout');
+        } else if (!ok) {
+          image.replaceWith(element('p', 'frame-error', 'This frame could not be loaded. Return to the sequencer and re-add the image.'));
+        }
+        resolve(ok);
+      };
+      image.onload = () => finish(true);
+      image.onerror = () => finish(false);
+      timer = preview.setTimeout(() => finish(false), 30000);
+      image.src = scene.imageDataUrl;
+    }));
+  });
+
+  doc.body.appendChild(main);
+  void Promise.all(imageChecks).then(async (loaded) => {
+    if (preview.closed) return;
+    const failures = loaded.filter(ok => !ok).length;
+    if (failures) {
+      status.textContent = `${failures} frame(s) failed to load. Re-add the missing images, then export again.`;
+      return;
+    }
+    if (doc.fonts) await doc.fonts.ready;
+    if (preview.closed) return;
+    printButton.disabled = false;
+    status.textContent = 'Choose Save as PDF in the print dialog. Disable browser headers and footers for a clean export.';
+    preview.focus();
+    // Let the layout settle before opening the browser's print dialog.
+    preview.requestAnimationFrame(() => preview.requestAnimationFrame(() => {
+      if (!preview.closed) preview.print();
+    }));
+  });
+}
+
 type PreviewView = { zoom: number; x: number; y: number };
 
 const FIT_VIEW: PreviewView = { zoom: 1, x: 0, y: 0 };
@@ -468,6 +649,14 @@ export const StoryboardSequencer: React.FC<StoryboardSequencerProps> = ({
             className="ss-button"
           >
             Export JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => openStoryboardPdf(scenes)}
+            disabled={scenes.length === 0}
+            className="ss-button ss-primary"
+          >
+            Export PDF
           </button>
         </div>
       </div>
